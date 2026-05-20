@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThatTracks — Your Monthly Budget Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',sans-serif;background:#faf9f7;color:#1a1a1a;min-height:100vh}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;background:#fff;border-bottom:0.5px solid rgba(0,0,0,0.08)}
+  .nav-brand{display:flex;align-items:center;gap:10px}
+  .nav-logo{width:32px;height:32px;border-radius:8px;background:#993556;display:flex;align-items:center;justify-content:center}
+  .nav-logo i{color:#F4C0D1;font-size:16px}
+  .nav-name{font-size:16px;font-weight:600;color:#1a1a1a}
+  .nav-links{display:flex;gap:24px;align-items:center}
+  .nav-links a{font-size:14px;color:#666;text-decoration:none}
+  .nav-links a:hover{color:#993556}
+  .nav-cta{background:#993556;color:#F4C0D1;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;text-decoration:none}
+  .nav-cta:hover{opacity:0.9;color:#F4C0D1}
+  .page-header{text-align:center;padding:40px 24px 24px}
+  .page-header h1{font-size:28px;font-weight:600;color:#1a1a1a;margin-bottom:8px}
+  .page-header p{font-size:15px;color:#666;max-width:480px;margin:0 auto}
+  .container{max-width:640px;margin:0 auto;padding:0 16px 60px}
+  .month-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+  .month-label{font-size:15px;font-weight:500;color:#1a1a1a}
+  .month-nav{display:flex;gap:4px}
+  .mnav-btn{border:0.5px solid #e0e0e0;border-radius:8px;padding:5px 10px;cursor:pointer;background:#fff;font-size:13px;color:#666}
+  .mnav-btn:hover{background:#f5f5f5}
+  .summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+  .summary-card{background:#f5f3f0;border-radius:10px;padding:14px}
+  .summary-lbl{font-size:11px;color:#888;margin-bottom:6px}
+  .summary-val{font-size:22px;font-weight:600}
+  .summary-sub{font-size:11px;color:#aaa;margin-top:3px}
+  .section-card{background:#fff;border:0.5px solid #e8e8e8;border-radius:14px;margin-bottom:12px;overflow:hidden}
+  .section-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:0.5px solid #f0f0f0}
+  .section-title{font-size:13px;font-weight:600;color:#1a1a1a;display:flex;align-items:center;gap:6px}
+  .section-total{font-size:13px;font-weight:600}
+  .cat-row{display:flex;align-items:center;padding:10px 16px;border-bottom:0.5px solid #f5f5f5;gap:10px}
+  .cat-row:last-child{border-bottom:none}
+  .cat-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+  .cat-info{flex:1;min-width:0}
+  .cat-name{font-size:13px;color:#1a1a1a}
+  .cat-bar-wrap{width:60px;height:3px;background:#f0f0f0;border-radius:2px;margin-top:4px}
+  .cat-bar{height:3px;border-radius:2px;transition:width 0.3s}
+  .cat-input-wrap{display:flex;align-items:center;gap:4px}
+  .cat-currency{font-size:13px;color:#bbb}
+  .cat-input{width:75px;font-size:13px;padding:5px 8px;border:0.5px solid #e0e0e0;border-radius:8px;background:#fff;color:#1a1a1a;text-align:right;font-family:'Inter',sans-serif}
+  .cat-input:focus{outline:none;border-color:#993556}
+  .parent-row{display:flex;align-items:center;padding:10px 16px;border-bottom:0.5px solid #f5f5f5;gap:10px;cursor:pointer;background:#fff;transition:background 0.15s}
+  .parent-row:hover{background:#faf9f7}
+  .parent-row.open{background:#faf9f7}
+  .expand-icon{font-size:13px;color:#bbb;transition:transform 0.2s;margin-left:4px}
+  .expand-icon.open{transform:rotate(180deg)}
+  .sub-rows{display:none}
+  .sub-rows.open{display:block}
+  .sub-row{display:flex;align-items:center;padding:8px 16px 8px 56px;border-bottom:0.5px solid #f5f5f5;gap:10px;background:#faf9f7}
+  .sub-row:last-child{border-bottom:none}
+  .sub-name{font-size:12px;color:#888;flex:1;display:flex;align-items:center;gap:6px}
+  .sub-input{width:75px;font-size:12px;padding:5px 8px;border:0.5px solid #e0e0e0;border-radius:8px;background:#fff;color:#1a1a1a;text-align:right;font-family:'Inter',sans-serif}
+  .sub-input:focus{outline:none;border-color:#993556}
+  .parent-total{font-size:12px;font-weight:500;color:#888;min-width:64px;text-align:right}
+  .personality-card{background:#fff;border:0.5px solid #e8e8e8;border-radius:14px;padding:20px;margin-top:20px}
+  .personality-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+  .personality-icon{width:42px;height:42px;border-radius:12px;background:#FBEAF0;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .personality-name{font-size:15px;font-weight:600;color:#1a1a1a}
+  .personality-desc{font-size:13px;color:#666;margin-top:4px;line-height:1.6}
+  .personality-tip{font-size:12px;color:#72243E;background:#FBEAF0;border-radius:10px;padding:12px 14px;margin-top:12px;line-height:1.6}
+  .progress-wrap{margin-top:14px}
+  .progress-label{display:flex;justify-content:space-between;font-size:12px;color:#888;margin-bottom:6px}
+  .progress-track{height:8px;background:#f0f0f0;border-radius:4px;overflow:hidden}
+  .progress-bar{height:8px;border-radius:4px;transition:width 0.4s}
+  .export-row{display:flex;gap:8px;margin-top:20px}
+  .export-btn{flex:1;padding:12px;font-size:13px;font-weight:500;border:0.5px solid #e0e0e0;border-radius:10px;cursor:pointer;background:#fff;color:#1a1a1a;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-family:'Inter',sans-serif}
+  .export-btn:hover{background:#faf9f7}
+  .export-btn.primary{background:#993556;color:#F4C0D1;border-color:#993556}
+  .export-btn.primary:hover{opacity:0.9}
+  .expand-hint{font-size:11px;color:#bbb;margin-left:4px;font-weight:400}
+  footer{text-align:center;padding:24px;font-size:12px;color:#bbb;border-top:0.5px solid #f0f0f0;background:#fff;margin-top:40px}
+  footer a{color:#993556;text-decoration:none}
+  @media(max-width:480px){
+    .summary-val{font-size:18px}
+    .page-header h1{font-size:22px}
+    nav{padding:12px 16px}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo"><i class="ti ti-chart-donut"></i></div>
+    <span class="nav-name">ThatTracks</span>
+  </div>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="tracker.html" class="nav-cta">Open tracker</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <h1>Your monthly budget tracker</h1>
+  <p>Enter your numbers and find out exactly where your money is going — no judgment, just clarity.</p>
+</div>
+
+<div class="container">
+
+  <div class="month-bar">
+    <div class="month-label" id="monthLabel">May 2026</div>
+    <div class="month-nav">
+      <button class="mnav-btn" onclick="changeMonth(-1)"><i class="ti ti-chevron-left"></i></button>
+      <button class="mnav-btn" onclick="changeMonth(1)"><i class="ti ti-chevron-right"></i></button>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-lbl">Take-home pay</div>
+      <div class="summary-val" id="sumIncome" style="color:#1D9E75">$0</div>
+      <div class="summary-sub">this month</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-lbl">Total spent</div>
+      <div class="summary-val" id="sumSpent" style="color:#993556">$0</div>
+      <div class="summary-sub" id="sumSpentPct">0% of income</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-lbl">Left over</div>
+      <div class="summary-val" id="sumLeft">$0</div>
+      <div class="summary-sub" id="sumLeftMsg">enter your numbers</div>
+    </div>
+  </div>
+
+  <!-- INCOME -->
+  <div class="section-card">
+    <div class="section-head">
+      <div class="section-title"><i class="ti ti-cash" style="color:#1D9E75"></i> Income</div>
+      <div class="section-total" id="incTotal" style="color:#1D9E75">$0</div>
+    </div>
+    <div class="cat-row">
+      <div class="cat-icon" style="background:#EAF3DE"><i class="ti ti-briefcase" style="color:#3B6D11"></i></div>
+      <div class="cat-info"><div class="cat-name">Take-home pay</div></div>
+      <div class="cat-input-wrap"><span class="cat-currency">$</span><input class="cat-input" type="number" min="0" placeholder="0" id="inc_pay" oninput="calc()"></div>
+    </div>
+    <div class="cat-row">
+      <div class="cat-icon" style="background:#EAF3DE"><i class="ti ti-device-mobile" style="color:#3B6D11"></i></div>
+      <div class="cat-info"><div class="cat-name">Side hustle / extra income</div></div>
+      <div class="cat-input-wrap"><span class="cat-currency">$</span><input class="cat-input" type="number" min="0" placeholder="0" id="inc_side" oninput="calc()"></div>
+    </div>
+  </div>
+
+  <!-- FIXED EXPENSES -->
+  <div class="section-card">
+    <div class="section-head">
+      <div class="section-title"><i class="ti ti-home" style="color:#993556"></i> Fixed expenses</div>
+      <div class="section-total" id="fixedTotal" style="color:#993556">$0</div>
+    </div>
+
+    <div class="parent-row" id="pr_home" onclick="toggleExpand('home')">
+      <div class="cat-icon" style="background:#FBEAF0"><i class="ti ti-home" style="color:#72243E"></i></div>
+      <div class="cat-info"><div class="cat-name">Home <span class="expand-hint">tap to expand</span></div><div class="cat-bar-wrap"><div class="cat-bar" id="bar_home" style="background:#993556;width:0%"></div></div></div>
+      <div class="parent-total" id="pt_home">$0</div>
+      <i class="ti ti-chevron-down expand-icon" id="ei_home"></i>
+    </div>
+    <div class="sub-rows" id="sr_home">
+      <div class="sub-row"><div class="sub-name"><i class="ti ti-building"></i>Rent / mortgage</div><div class="cat-input-wrap"><span class="cat-currency" style="font-size:12px">$</span><input class="sub-input" type="number" min="0" placeholder="0" id="exp_rent" oninput="calc()"></div></div>
+      <div class="sub-row"><div class="sub-name"><i class="ti ti-shield"></i>Home / renters insurance</div><div class="cat-input-wrap"><span class="cat-currency" style="font-size:12px">$</span><input class="sub-input" type="number" min="0" placeholder="0" id="exp_homeins" oninput="calc()"></div></div>
+    </div>
+
+    <div class="parent-row" id="pr_car" onclick="toggleExpand('car')">
+      <div class="cat-icon" style="background:#FBEAF0"><i class="ti ti-car" style="color:#72243E"></i></div>
+      <div class="cat-info"><div class="cat-name">Car <span class="expand-hint">tap to expand</span></div><div class="cat-bar-wrap"><div class="cat-bar" id="bar_car" style="background:#993556;width:0%"></div></div></div>
+      <div class="parent-total" id="pt_car">$0</div>
+      <i class="ti ti-chevron-down expand-icon" id="ei_car"></i>
+    </div>
+    <div class="sub-rows" id="sr_car">
+      <div class="sub-row"><div class="sub-name"><i class="ti ti-credit-card"></i>Car payment</div><div class="cat-input-wrap"><span class="cat-currency" style="font-size:12px">$</span><input class="sub-input" type="number" min="0" placeholder="0" id="exp_carpmt" oninput="calc()"></div></div>
+      <div class="sub-row"><div class="sub-name"><i class="ti ti-shield"></i>Car insurance</div><div class="cat-input-wrap"><span class="cat-currency" style="font-size:12px">$</span><input class="sub-input" type="number" min="0" placeholder="0" id="exp_carins" oninput="calc()"></div></div>
+      <div class="sub-row"><div class="sub-name"><i class="ti ti-gas-station"></i>Gas</div><div class="cat-input-wrap"><span class="cat-currency" style="font-size:12px">$</span><input class="sub-input" type="number" min="0" placeholder="0" id="exp_gas" oninput="calc()"></div></div>
+    </div>
+
+    <div class="parent-row" id="pr_util" onclick="toggleExpand('util')">
+      <div class="cat-icon" style="background:#FBEAF0"><i class="ti ti-bolt" style="color:#72243E"></i></div>
+      <div class="cat-info"><div class="cat-name">Utilities <span class="expand-hint">tap to expand</span></div><div class="cat-bar-wrap"><div class="cat-bar" id="bar_util" style="background:#993556;width:0%"></div></div></div>
+      <div class="parent-total" id="pt_util">$0</div>
+      <i class="ti ti-chevron-down expand-icon" id="ei_util"></i>
+    </div>
+    <div class="sub-rows" id="sr_util">
+      <div class="sub-row"><div class="sub-name"><i class="ti ti-bolt"></i>Electric</div><div class="cat-input-wrap"><span class="cat-currency" style="font-size:12px">$</span><input class="sub-input" type="number" min="0" placeholder="0" id="exp_electric" oninput="calc()"></div></div>
+      <div class="sub-row"><div class="sub-name"><i class="ti ti-flame"></i>Gas / heat</div><div class="cat-input-wrap"><span class="cat-currency" style="font-size:12px">$</span><input class="sub-input" type="number" min="0" placeholder="0" id="exp_gasutil" oninput="calc()"></div></div>
+      <div class="sub-row"><div class="sub-name"><i class="ti ti-droplet"></i>Water</div><div class="cat-input-wrap"><span class="cat-currency" style="font-size:12px">$</span><input class="sub-input" type="number" min="0" placeholder="0" id="exp_water" oninput="calc()"></div></div>
+      <div class="sub-row"><div class="sub-name"><i class="ti ti-trash"></i>Waste / trash</div><div class="cat-input-wrap"><span class="cat-currency" style="font-size:12px">$</span><input class="sub-input" type="number" min="0" placeholder="0" id="exp_waste" oninput="calc()"></div></div>
+      <div class="sub-row"><div class="sub-name"><i class="ti ti-wifi"></i>Internet</div><div class="cat-input-wrap"><span class="cat-currency" style="font-size:12px">$</span><input class="sub-input" type="number" min="0" placeholder="0" id="exp_internet" oninput="calc()"></div></div>
+      <div class="sub-row"><div class="sub-name"><i class="ti ti-device-mobile"></i>Phone</div><div class="cat-input-wrap"><span class="cat-currency" style="font-size:12px">$</span><input class="sub-input" type="number" min="0" placeholder="0" id="exp_phone" oninput="calc()"></div></div>
+    </div>
+
+    <div class="cat-row" style="border-bottom:none">
+      <div class="cat-icon" style="background:#FBEAF0"><i class="ti ti-device-tv" style="color:#72243E"></i></div>
+      <div class="cat-info"><div class="cat-name">Streaming & apps</div><div class="cat-bar-wrap"><div class="cat-bar" id="bar_stream" style="background:#993556;width:0%"></div></div></div>
+      <div class="cat-input-wrap"><span class="cat-currency">$</span><input class="cat-input" type="number" min="0" placeholder="0" id="exp_stream" oninput="calc()"></div>
+    </div>
+  </div>
+
+  <!-- VARIABLE SPENDING -->
+  <div class="section-card">
+    <div class="section-head">
+      <div class="section-title"><i class="ti ti-shopping-bag" style="color:#D85A30"></i> Variable spending</div>
+      <div class="section-total" id="varTotal" style="color:#D85A30">$0</div>
+    </div>
+    <div class="cat-row">
+      <div class="cat-icon" style="background:#FAECE7"><i class="ti ti-salad" style="color:#712B13"></i></div>
+      <div class="cat-info"><div class="cat-name">Groceries</div><div class="cat-bar-wrap"><div class="cat-bar" id="bar_groc" style="background:#D85A30;width:0%"></div></div></div>
+      <div class="cat-input-wrap"><span class="cat-currency">$</span><input class="cat-input" type="number" min="0" placeholder="0" id="exp_groc" oninput="calc()"></div>
+    </div>
+    <div class="cat-row">
+      <div class="cat-icon" style="background:#FAECE7"><i class="ti ti-coffee" style="color:#712B13"></i></div>
+      <div class="cat-info"><div class="cat-name">Coffee & restaurants</div><div class="cat-bar-wrap"><div class="cat-bar" id="bar_food" style="background:#D85A30;width:0%"></div></div></div>
+      <div class="cat-input-wrap"><span class="cat-currency">$</span><input class="cat-input" type="number" min="0" placeholder="0" id="exp_food" oninput="calc()"></div>
+    </div>
+    <div class="cat-row">
+      <div class="cat-icon" style="background:#FAECE7"><i class="ti ti-hanger" style="color:#712B13"></i></div>
+      <div class="cat-info"><div class="cat-name">Fashion & shopping</div><div class="cat-bar-wrap"><div class="cat-bar" id="bar_shop" style="background:#D85A30;width:0%"></div></div></div>
+      <div class="cat-input-wrap"><span class="cat-currency">$</span><input class="cat-input" type="number" min="0" placeholder="0" id="exp_shop" oninput="calc()"></div>
+    </div>
+    <div class="cat-row">
+      <div class="cat-icon" style="background:#FAECE7"><i class="ti ti-spa" style="color:#712B13"></i></div>
+      <div class="cat-info"><div class="cat-name">Self care & beauty</div><div class="cat-bar-wrap"><div class="cat-bar" id="bar_beauty" style="background:#D85A30;width:0%"></div></div></div>
+      <div class="cat-input-wrap"><span class="cat-currency">$</span><input class="cat-input" type="number" min="0" placeholder="0" id="exp_beauty" oninput="calc()"></div>
+    </div>
+    <div class="cat-row">
+      <div class="cat-icon" style="background:#FAECE7"><i class="ti ti-confetti" style="color:#712B13"></i></div>
+      <div class="cat-info"><div class="cat-name">Nights out & events</div><div class="cat-bar-wrap"><div class="cat-bar" id="bar_nights" style="background:#D85A30;width:0%"></div></div></div>
+      <div class="cat-input-wrap"><span class="cat-currency">$</span><input class="cat-input" type="number" min="0" placeholder="0" id="exp_nights" oninput="calc()"></div>
+    </div>
+    <div class="cat-row" style="border-bottom:none">
+      <div class="cat-icon" style="background:#FAECE7"><i class="ti ti-package" style="color:#712B13"></i></div>
+      <div class="cat-info"><div class="cat-name">Random stuff I didn't plan for</div><div class="cat-bar-wrap"><div class="cat-bar" id="bar_rand" style="background:#D85A30;width:0%"></div></div></div>
+      <div class="cat-input-wrap"><span class="cat-currency">$</span><input class="cat-input" type="number" min="0" placeholder="0" id="exp_rand" oninput="calc()"></div>
+    </div>
+  </div>
+
+  <!-- SAVINGS -->
+  <div class="section-card">
+    <div class="section-head">
+      <div class="section-title"><i class="ti ti-piggy-bank" style="color:#185FA5"></i> Savings & goals</div>
+      <div class="section-total" id="saveTotal" style="color:#185FA5">$0</div>
+    </div>
+    <div class="cat-row">
+      <div class="cat-icon" style="background:#E6F1FB"><i class="ti ti-shield" style="color:#0C447C"></i></div>
+      <div class="cat-info"><div class="cat-name">Emergency fund</div><div class="cat-bar-wrap"><div class="cat-bar" id="bar_emerg" style="background:#185FA5;width:0%"></div></div></div>
+      <div class="cat-input-wrap"><span class="cat-currency">$</span><input class="cat-input" type="number" min="0" placeholder="0" id="sav_emerg" oninput="calc()"></div>
+    </div>
+    <div class="cat-row" style="border-bottom:none">
+      <div class="cat-icon" style="background:#E6F1FB"><i class="ti ti-star" style="color:#0C447C"></i></div>
+      <div class="cat-info"><div class="cat-name">Saving for something fun</div><div class="cat-bar-wrap"><div class="cat-bar" id="bar_goal" style="background:#185FA5;width:0%"></div></div></div>
+      <div class="cat-input-wrap"><span class="cat-currency">$</span><input class="cat-input" type="number" min="0" placeholder="0" id="sav_goal" oninput="calc()"></div>
+    </div>
+  </div>
+
+  <!-- SPENDING PERSONALITY -->
+  <div class="personality-card" id="personalityCard" style="display:none">
+    <div class="personality-header">
+      <div class="personality-icon" id="pIcon"><i class="ti ti-sparkles" style="color:#72243E;font-size:20px"></i></div>
+      <div>
+        <div class="personality-name" id="pName">Your spending style</div>
+        <div class="personality-desc" id="pDesc"></div>
+      </div>
+    </div>
+    <div class="personality-tip" id="pTip"></div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Savings rate</span><span id="saveRateLabel">0%</span></div>
+      <div class="progress-track"><div class="progress-bar" id="saveBar" style="background:#185FA5;width:0%"></div></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Spending vs income</span><span id="spendRateLabel">0%</span></div>
+      <div class="progress-track"><div class="progress-bar" id="spendBar" style="background:#993556;width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="export-row">
+    <a href="index.html" class="export-btn"><i class="ti ti-arrow-left"></i> Back home</a>
+    <button class="export-btn primary" onclick="window.print()"><i class="ti ti-download"></i> Save / print</button>
+  </div>
+
+</div>
+
+<footer>
+  Made with care by <a href="index.html">ThatTracks</a> &mdash; your money, your rules.
+</footer>
+
+<script>
+const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let monthIdx=new Date().getMonth();
+document.getElementById('monthLabel').textContent=months[monthIdx]+' '+new Date().getFullYear();
+function changeMonth(d){monthIdx=(monthIdx+d+12)%12;document.getElementById('monthLabel').textContent=months[monthIdx]+' '+new Date().getFullYear();}
+function toggleExpand(key){const sr=document.getElementById('sr_'+key);const ei=document.getElementById('ei_'+key);const pr=document.getElementById('pr_'+key);const open=sr.classList.contains('open');sr.classList.toggle('open',!open);ei.classList.toggle('open',!open);pr.classList.toggle('open',!open);}
+function v(id){return parseFloat(document.getElementById(id).value)||0;}
+function fmt(n){return '$'+Math.round(n).toLocaleString();}
+function setBar(id,val,max){const pct=max>0?Math.min(100,Math.round((val/max)*100)):0;const el=document.getElementById(id);if(el)el.style.width=pct+'%';}
+function calc(){
+  const income=v('inc_pay')+v('inc_side');
+  const homeTotal=v('exp_rent')+v('exp_homeins');
+  const carTotal=v('exp_carpmt')+v('exp_carins')+v('exp_gas');
+  const utilTotal=v('exp_electric')+v('exp_gasutil')+v('exp_water')+v('exp_waste')+v('exp_internet')+v('exp_phone');
+  const stream=v('exp_stream');
+  const fixed=homeTotal+carTotal+utilTotal+stream;
+  const groc=v('exp_groc');const food=v('exp_food');const shop=v('exp_shop');const beauty=v('exp_beauty');const nights=v('exp_nights');const rand=v('exp_rand');
+  const variable=groc+food+shop+beauty+nights+rand;
+  const savings=v('sav_emerg')+v('sav_goal');
+  const totalSpent=fixed+variable+savings;
+  const left=income-totalSpent;
+  document.getElementById('sumIncome').textContent=fmt(income);
+  document.getElementById('sumSpent').textContent=fmt(totalSpent);
+  document.getElementById('sumLeft').textContent=fmt(left);
+  document.getElementById('incTotal').textContent=fmt(income);
+  document.getElementById('fixedTotal').textContent=fmt(fixed);
+  document.getElementById('varTotal').textContent=fmt(variable);
+  document.getElementById('saveTotal').textContent=fmt(savings);
+  document.getElementById('pt_home').textContent=fmt(homeTotal);
+  document.getElementById('pt_car').textContent=fmt(carTotal);
+  document.getElementById('pt_util').textContent=fmt(utilTotal);
+  const spendPct=income>0?Math.round((totalSpent/income)*100):0;
+  document.getElementById('sumSpentPct').textContent=spendPct+'% of income';
+  document.getElementById('sumLeft').style.color=left>=0?'#1D9E75':'#E24B4A';
+  document.getElementById('sumLeftMsg').textContent=left>0?'looking good':left<0?'over budget':'enter your numbers';
+  const maxExp=Math.max(homeTotal,carTotal,utilTotal,stream,groc,food,shop,beauty,nights,rand,v('sav_emerg'),v('sav_goal'),1);
+  setBar('bar_home',homeTotal,maxExp);setBar('bar_car',carTotal,maxExp);setBar('bar_util',utilTotal,maxExp);setBar('bar_stream',stream,maxExp);
+  setBar('bar_groc',groc,maxExp);setBar('bar_food',food,maxExp);setBar('bar_shop',shop,maxExp);setBar('bar_beauty',beauty,maxExp);setBar('bar_nights',nights,maxExp);setBar('bar_rand',rand,maxExp);
+  setBar('bar_emerg',v('sav_emerg'),maxExp);setBar('bar_goal',v('sav_goal'),maxExp);
+  if(income>0){showPersonality(income,fixed,variable,savings,left,shop,beauty,food,rand);}
+}
+function showPersonality(income,fixed,variable,savings,left,shop,beauty,food,rand){
+  document.getElementById('personalityCard').style.display='block';
+  const saveRate=income>0?Math.round((savings/income)*100):0;
+  const spendRate=income>0?Math.min(100,Math.round(((fixed+variable)/income)*100)):0;
+  let name,desc,tip,icon;
+  if((shop+beauty)/income>0.2){name='The comfort shopper';desc='Shopping is your go-to when life gets stressful — and there is nothing wrong with treating yourself. You just need a system so the treat doesn\'t become the whole paycheck.';tip='Try the 24-hour rule: add it to your cart, wait a day. If you still want it, it\'s a real purchase. Half the time you won\'t think about it again.';icon='ti-hanger';}
+  else if(food/income>0.15){name='The social spender';desc='You live for a good meal and a great night out. The problem isn\'t your taste — it\'s that the little purchases add up faster than they feel like they should.';tip='Set a weekly "fun budget" and track it in real time. Knowing you have $80 left this week changes how a $15 brunch feels.';icon='ti-coffee';}
+  else if(rand/income>0.1){name='The impulse buyer';desc='You didn\'t plan to spend it, but somehow it\'s gone. Online carts, flash sales, "just one thing" — it all feels small until the end of the month.';tip='Give yourself a guilt-free miscellaneous budget each month. When it\'s gone, it\'s gone. Having a limit actually makes spending feel better.';icon='ti-package';}
+  else if(saveRate>=20){name='The money-conscious queen';desc='You actually know where your money goes and you\'re making it work for you. You\'re already ahead of most people your age.';tip='You\'re saving well — now make sure some of it is working harder than a savings account. Even a small amount in an index fund compounds over time.';icon='ti-crown';}
+  else if(left<0){name='The overstretched overachiever';desc='You\'re doing a lot — probably too much — and the budget is feeling it. You\'re not bad with money, you\'re just trying to live a full life on a number that hasn\'t caught up yet.';tip='Pick one category to cut by 20% this month. Just one. Small wins build momentum faster than trying to fix everything at once.';icon='ti-battery-2';}
+  else{name='The work in progress';desc='You\'re tracking, which already puts you ahead of most people. Keep going and the patterns will appear.';tip='Fill in every category honestly, even the embarrassing ones. The tracker only works if it\'s real.';icon='ti-plant';}
+  document.getElementById('pIcon').innerHTML=`<i class="ti ${icon}" style="color:#72243E;font-size:20px"></i>`;
+  document.getElementById('pName').textContent=name;
+  document.getElementById('pDesc').textContent=desc;
+  document.getElementById('pTip').textContent=tip;
+  document.getElementById('saveRateLabel').textContent=saveRate+'%';
+  document.getElementById('saveBar').style.width=Math.min(100,saveRate)+'%';
+  document.getElementById('spendRateLabel').textContent=spendRate+'%';
+  document.getElementById('spendBar').style.width=spendRate+'%';
+  document.getElementById('spendBar').style.background=spendRate>90?'#E24B4A':spendRate>75?'#BA7517':'#993556';
+}
+</script>
+</body>
+</html>
